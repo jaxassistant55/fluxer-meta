@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fluxer Threads Design Board</title>
+    <style>
+      :root {
+        --bg: #111317;
+        --panel: #181b21;
+        --panel-2: #20242b;
+        --panel-3: #272c34;
+        --line: #343a44;
+        --line-soft: #2b3038;
+        --text: #f4f6f8;
+        --muted: #a7b0bc;
+        --quiet: #76818f;
+        --teal: #55c7b8;
+        --amber: #ffcb66;
+        --rose: #ff7d96;
+        --green: #69d39b;
+        --blue: #7eb7ff;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+
+      .page {
+        min-height: 100vh;
+      }
+
+      .mast {
+        padding: 28px 32px 18px;
+        border-bottom: 1px solid var(--line-soft);
+        background: #14171c;
+      }
+
+      .mast h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.12;
+      }
+
+      .mast p {
+        max-width: 900px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .band {
+        padding: 28px 32px 40px;
+        border-bottom: 1px solid var(--line-soft);
+        overflow-x: auto;
+      }
+
+      .band h2 {
+        margin: 0 0 14px;
+        font-size: 19px;
+      }
+
+      .band-note {
+        margin: 0 0 18px;
+        max-width: 960px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .desktop-shell {
+        width: min(1240px, 100%);
+        min-height: 720px;
+        display: grid;
+        grid-template-columns: 72px 252px minmax(440px, 1fr) 330px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .server-rail {
+        background: #0d0f12;
+        padding: 14px 12px;
+        border-right: 1px solid #252932;
+      }
+
+      .server-dot,
+      .server-home {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        color: #0c1114;
+        font-weight: 800;
+      }
+
+      .server-home {
+        background: var(--teal);
+      }
+
+      .server-dot {
+        background: var(--panel-3);
+        color: var(--muted);
+      }
+
+      .channel-rail {
+        background: #15181d;
+        border-right: 1px solid var(--line-soft);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .community-head {
+        padding: 16px;
+        border-bottom: 1px solid var(--line-soft);
+        font-weight: 750;
+      }
+
+      .channel-section {
+        padding: 12px 10px;
+      }
+
+      .section-title {
+        padding: 6px 8px;
+        color: var(--quiet);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .channel-row,
+      .thread-row {
+        min-height: 34px;
+        display: grid;
+        grid-template-columns: 22px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        margin: 2px 0;
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .channel-row.active {
+        background: var(--panel-3);
+        color: var(--text);
+      }
+
+      .thread-row {
+        margin-left: 18px;
+        grid-template-columns: 20px 1fr auto;
+        border-left: 2px solid var(--teal);
+        border-radius: 0 6px 6px 0;
+      }
+
+      .thread-row.preview {
+        border-left-color: var(--amber);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: #2d343c;
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .badge.open {
+        background: rgba(85, 199, 184, 0.14);
+        color: var(--teal);
+      }
+
+      .badge.closed {
+        background: rgba(255, 203, 102, 0.14);
+        color: var(--amber);
+      }
+
+      .badge.archived {
+        background: rgba(255, 125, 150, 0.13);
+        color: var(--rose);
+      }
+
+      .chat {
+        min-width: 0;
+        background: var(--panel);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .top-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .top-title strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .top-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-button {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--muted);
+        background: var(--panel-2);
+      }
+
+      .icon-button.active {
+        color: var(--teal);
+        border-color: rgba(85, 199, 184, 0.55);
+      }
+
+      .messages {
+        flex: 1;
+        padding: 18px 22px 110px;
+        overflow: hidden;
+      }
+
+      .message {
+        position: relative;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 12px;
+        padding: 10px 0;
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        background: #32404a;
+        color: var(--text);
+        font-weight: 800;
+      }
+
+      .avatar.teal {
+        background: #255650;
+      }
+
+      .avatar.amber {
+        background: #665128;
+      }
+
+      .avatar.blue {
+        background: #284b70;
+      }
+
+      .message-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .message-head time {
+        color: var(--quiet);
+        font-size: 12px;
+      }
+
+      .message-text {
+        margin-top: 5px;
+        color: #dce2e8;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .hover-actions {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #11151a;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+
+      .mini-action {
+        width: 30px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        border-radius: 5px;
+      }
+
+      .mini-action.thread {
+        color: var(--teal);
+        background: rgba(85, 199, 184, 0.12);
+      }
+
+      .thread-card {
+        position: relative;
+        margin: 8px 0 8px 54px;
+        max-width: 580px;
+        padding: 12px 14px;
+        border: 1px solid rgba(85, 199, 184, 0.65);
+        border-radius: 8px;
+        background: #151b20;
+      }
+
+      .thread-card::before {
+        content: "";
+        position: absolute;
+        left: -30px;
+        top: -22px;
+        width: 24px;
+        height: 48px;
+        border-left: 2px solid rgba(85, 199, 184, 0.75);
+        border-bottom: 2px solid rgba(85, 199, 184, 0.75);
+        border-radius: 0 0 0 8px;
+      }
+
+      .thread-card-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+      }
+
+      .thread-card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 750;
+      }
+
+      .thread-card p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .thread-card-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        color: var(--quiet);
+        font-size: 12px;
+      }
+
+      .thread-panel {
+        background: #14171c;
+        border-left: 1px solid var(--line-soft);
+        min-width: 0;
+      }
+
+      .panel-head {
+        min-height: 58px;
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .panel-head strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .panel-head span {
+        display: block;
+        margin-top: 4px;
+        color: var(--quiet);
+        font-size: 12px;
+      }
+
+      .thread-list {
+        padding: 12px;
+      }
+
+      .thread-list-item {
+        display: grid;
+        grid-template-columns: 32px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid var(--line-soft);
+        border-radius: 8px;
+        background: var(--panel);
+        margin-bottom: 10px;
+      }
+
+      .thread-list-item strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .thread-list-item span {
+        display: block;
+        margin-top: 4px;
+        color: var(--quiet);
+        font-size: 12px;
+      }
+
+      .modal {
+        position: absolute;
+        inset: auto auto 120px 390px;
+        width: min(420px, 90%);
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #12161b;
+        box-shadow: var(--shadow);
+      }
+
+      .modal h3 {
+        margin: 0 0 12px;
+        font-size: 17px;
+      }
+
+      .field {
+        margin-bottom: 12px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .input {
+        width: 100%;
+        min-height: 38px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel);
+        color: var(--text);
+        font-size: 13px;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .segmented span {
+        padding: 9px 6px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        border-right: 1px solid var(--line);
+      }
+
+      .segmented span:last-child {
+        border-right: 0;
+      }
+
+      .segmented .selected {
+        background: rgba(85, 199, 184, 0.16);
+        color: var(--teal);
+      }
+
+      .preview-box {
+        padding: 10px;
+        border: 1px solid var(--line-soft);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+        background: var(--panel);
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .button {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel-2);
+        color: var(--text);
+        font-weight: 700;
+        font-size: 13px;
+      }
+
+      .button.primary {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #061413;
+      }
+
+      .device-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+
+      .phone {
+        width: 390px;
+        min-height: 780px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: #0f1216;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .mobile-top {
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line-soft);
+        background: #15181d;
+      }
+
+      .mobile-title {
+        min-width: 0;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+
+      .mobile-title strong {
+        font-size: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-chat {
+        position: relative;
+        min-height: 722px;
+        padding: 14px 14px 210px;
+        background: var(--panel);
+      }
+
+      .mobile-message {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 9px;
+        padding: 10px 0;
+      }
+
+      .mobile-message .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 7px;
+        font-size: 12px;
+      }
+
+      .mobile-message .message-text {
+        font-size: 13px;
+      }
+
+      .bottom-sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 10px 14px 18px;
+        border-top: 1px solid var(--line);
+        border-radius: 18px 18px 0 0;
+        background: #12161b;
+        box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35);
+      }
+
+      .sheet-handle {
+        width: 42px;
+        height: 4px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .sheet-row {
+        display: grid;
+        grid-template-columns: 32px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        color: var(--text);
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .sheet-row:last-child {
+        border-bottom: 0;
+      }
+
+      .mobile-thread-card {
+        margin: 10px 0 8px 42px;
+        padding: 11px;
+        border: 1px solid rgba(85, 199, 184, 0.65);
+        border-radius: 8px;
+        background: #151b20;
+      }
+
+      .mobile-thread-card strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .mobile-thread-card p {
+        margin: 6px 0 10px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.42;
+      }
+
+      .mobile-thread-view {
+        min-height: 722px;
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+      }
+
+      .thread-context {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line-soft);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .composer {
+        margin: auto 12px 12px;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--quiet);
+        background: #101419;
+        font-size: 13px;
+      }
+
+      .admin-shell {
+        width: min(1180px, 100%);
+        min-height: 620px;
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        border: 1px solid var(--line);
+        background: #f4f6f8;
+        color: #18202a;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .admin-side {
+        background: #18202a;
+        color: #dce3ea;
+        padding: 18px 14px;
+      }
+
+      .admin-side strong {
+        display: block;
+        margin-bottom: 20px;
+      }
+
+      .admin-nav {
+        padding: 9px 10px;
+        margin-bottom: 5px;
+        border-radius: 6px;
+        color: #aeb8c2;
+        font-size: 13px;
+      }
+
+      .admin-nav.active {
+        background: #2a3440;
+        color: white;
+      }
+
+      .admin-main {
+        padding: 22px;
+      }
+
+      .admin-main h2 {
+        margin: 0 0 16px;
+        font-size: 22px;
+      }
+
+      .admin-panel {
+        padding: 16px;
+        margin-bottom: 18px;
+        border: 1px solid #d7dde4;
+        border-radius: 8px;
+        background: white;
+      }
+
+      .admin-grid {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: end;
+      }
+
+      .admin-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #5a6673;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .admin-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid #ccd4dd;
+        border-radius: 6px;
+        color: #18202a;
+      }
+
+      .admin-button {
+        height: 38px;
+        padding: 0 14px;
+        border: 1px solid #1f776f;
+        border-radius: 6px;
+        background: #1f776f;
+        color: white;
+        font-weight: 750;
+      }
+
+      .admin-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .admin-meta div {
+        padding: 10px;
+        border: 1px solid #dfe4ea;
+        border-radius: 6px;
+        background: #f7f9fb;
+        font-size: 13px;
+      }
+
+      .admin-meta strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #5a6673;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .channel-tree {
+        border: 1px solid #d7dde4;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .tree-row {
+        min-height: 46px;
+        display: grid;
+        grid-template-columns: 36px 1fr 120px 120px;
+        align-items: center;
+        gap: 10px;
+        padding: 0 12px;
+        border-bottom: 1px solid #e6ebf0;
+        background: white;
+        font-size: 13px;
+      }
+
+      .tree-row.thread {
+        min-height: 34px;
+        margin-left: 34px;
+        grid-template-columns: 28px 1fr 120px 120px;
+        background: #f7fbfa;
+        border-left: 3px solid #1f776f;
+      }
+
+      .tree-row:last-child {
+        border-bottom: 0;
+      }
+
+      .tree-type {
+        color: #687483;
+      }
+
+      @media (max-width: 980px) {
+        .desktop-shell {
+          grid-template-columns: 64px minmax(180px, 240px) minmax(400px, 1fr);
+          overflow-x: auto;
+        }
+
+        .thread-panel {
+          display: none;
+        }
+
+        .modal {
+          position: static;
+          width: auto;
+          margin: 12px;
+        }
+
+        .admin-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .admin-side {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .mast,
+        .band {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .desktop-shell {
+          min-width: 880px;
+        }
+
+        .phone {
+          width: 100%;
+          border-radius: 14px;
+        }
+
+        .admin-meta {
+          grid-template-columns: 1fr;
+        }
+
+        .admin-grid,
+        .tree-row,
+        .tree-row.thread {
+          grid-template-columns: 1fr;
+          height: auto;
+          padding: 10px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+      <symbol id="icon-hash" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/>
+      </symbol>
+      <symbol id="icon-thread" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 5h10a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8M7 5l-3 3m3-3-3-3m10 19 3-3m-3 3 3 3"/>
+      </symbol>
+      <symbol id="icon-reply" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M10 9 5 14l5 5M5 14h9a5 5 0 0 0 5-5V5"/>
+      </symbol>
+      <symbol id="icon-forward" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 5 5 5-5 5M19 10H9a4 4 0 0 0-4 4v5"/>
+      </symbol>
+      <symbol id="icon-pin" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m14 4 6 6-4 1-5 5-1 4-6-6 4-1 5-5 1-4Z"/>
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>
+      </symbol>
+      <symbol id="icon-more" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+      </symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 18 9 12l6-6"/>
+      </symbol>
+    </svg>
+
+    <main class="page">
+      <header class="mast">
+        <h1>Fluxer Threads Design Board</h1>
+        <p>Desktop, mobile, and admin UI proposal for issue #5. The design keeps threads as lightweight sub-channels tied to a parent message and parent channel, with explicit preview, joined, closed, and archived states.</p>
+      </header>
+
+      <section class="band">
+        <h2>Desktop Channel Flow</h2>
+        <p class="band-note">Message actions expose Start new thread between reply and forward. A created thread renders as an indented preview under the starter message, appears under the parent channel when joined, and can also be found through the top-bar thread list.</p>
+
+        <div class="desktop-shell">
+          <aside class="server-rail" aria-label="Servers">
+            <div class="server-home">F</div>
+            <div class="server-dot">A</div>
+            <div class="server-dot">B</div>
+            <div class="server-dot">C</div>
+          </aside>
+
+          <aside class="channel-rail" aria-label="Channels">
+            <div class="community-head">Design Guild</div>
+            <div class="channel-section">
+              <div class="section-title">Text channels</div>
+              <div class="channel-row active">
+                <svg><use href="#icon-hash"></use></svg>
+                <span>product-chat</span>
+                <span></span>
+              </div>
+              <div class="thread-row">
+                <svg><use href="#icon-thread"></use></svg>
+                <span>Thread naming policy</span>
+                <span class="badge open">Open</span>
+              </div>
+              <div class="thread-row preview">
+                <svg><use href="#icon-thread"></use></svg>
+                <span>Mobile launch copy</span>
+                <span class="badge">Preview</span>
+              </div>
+              <div class="channel-row">
+                <svg><use href="#icon-hash"></use></svg>
+                <span>release-room</span>
+                <span></span>
+              </div>
+              <div class="channel-row">
+                <svg><use href="#icon-hash"></use></svg>
+                <span>support</span>
+                <span></span>
+              </div>
+            </div>
+          </aside>
+
+          <section class="chat" aria-label="Channel view">
+            <div class="topbar">
+              <div class="top-title">
+                <svg><use href="#icon-hash"></use></svg>
+                <strong>product-chat</strong>
+              </div>
+              <div class="top-actions">
+                <div class="icon-button"><svg><use href="#icon-pin"></use></svg></div>
+                <div class="icon-button active"><svg><use href="#icon-thread"></use></svg></div>
+                <div class="icon-button"><svg><use href="#icon-star"></use></svg></div>
+              </div>
+            </div>
+
+            <div class="messages">
+              <article class="message">
+                <div class="avatar teal">KM</div>
+                <div>
+                  <div class="message-head"><strong>Kamal</strong><time>10:12</time></div>
+                  <div class="message-text">Thread permissions should inherit channel permissions, but creation needs a separate role toggle so mods can stage rollout gradually.</div>
+                </div>
+                <div class="hover-actions">
+                  <div class="mini-action"><svg><use href="#icon-reply"></use></svg></div>
+                  <div class="mini-action thread"><svg><use href="#icon-thread"></use></svg></div>
+                  <div class="mini-action"><svg><use href="#icon-forward"></use></svg></div>
+                  <div class="mini-action"><svg><use href="#icon-more"></use></svg></div>
+                </div>
+              </article>
+
+              <div class="thread-card">
+                <div class="thread-card-head">
+                  <div class="thread-card-title">
+                    <svg><use href="#icon-thread"></use></svg>
+                    <span>Thread naming policy</span>
+                  </div>
+                  <span class="badge open">Open</span>
+                </div>
+                <p>Rae: Use the starter message as context, then ask for an optional title before opening the thread.</p>
+                <div class="thread-card-foot">
+                  <span>5 members joined</span>
+                  <span>Last message 2m ago</span>
+                </div>
+              </div>
+
+              <article class="message">
+                <div class="avatar amber">RA</div>
+                <div>
+                  <div class="message-head"><strong>Rae</strong><time>10:16</time></div>
+                  <div class="message-text">Closed threads should stay readable from the thread list and reopen if someone sends a new message.</div>
+                </div>
+              </article>
+
+              <article class="message">
+                <div class="avatar blue">NO</div>
+                <div>
+                  <div class="message-head"><strong>Noah</strong><time>10:18</time></div>
+                  <div class="message-text">Archived threads need a stronger state, because only moderators can bring them back.</div>
+                </div>
+              </article>
+            </div>
+
+            <div class="modal" aria-label="Start thread modal">
+              <h3>Start new thread</h3>
+              <div class="field">
+                <label>Thread name</label>
+                <div class="input">Thread naming policy</div>
+              </div>
+              <div class="field">
+                <label>Keep open for</label>
+                <div class="segmented">
+                  <span>1d</span>
+                  <span class="selected">7d</span>
+                  <span>30d</span>
+                  <span>Custom</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Starter message</label>
+                <div class="preview-box">Kamal: Thread permissions should inherit channel permissions, but creation needs a separate role toggle...</div>
+              </div>
+              <div class="modal-actions">
+                <button class="button">Cancel</button>
+                <button class="button primary">Create thread</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="thread-panel" aria-label="Thread list">
+            <div class="panel-head">
+              <strong>Threads in product-chat</strong>
+              <span>Ordered by latest message. Right click exposes join, open, archive, or delete when allowed.</span>
+            </div>
+            <div class="thread-list">
+              <div class="thread-list-item">
+                <div class="avatar teal">T</div>
+                <div>
+                  <strong>Thread naming policy</strong>
+                  <span>Rae: Ask for an optional title...</span>
+                </div>
+                <span class="badge open">Join</span>
+              </div>
+              <div class="thread-list-item">
+                <div class="avatar amber">M</div>
+                <div>
+                  <strong>Mobile launch copy</strong>
+                  <span>Closed 4h ago. New reply reopens.</span>
+                </div>
+                <span class="badge closed">Closed</span>
+              </div>
+              <div class="thread-list-item">
+                <div class="avatar blue">A</div>
+                <div>
+                  <strong>Archive policy draft</strong>
+                  <span>Moderator-only unarchive.</span>
+                </div>
+                <span class="badge archived">Archived</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Mobile Thread Flow</h2>
+        <p class="band-note">Mobile uses long-press message actions and bottom sheets. Thread previews remain inline so users understand which parent message spawned the sub-channel before entering the full thread view.</p>
+
+        <div class="device-row">
+          <div class="phone">
+            <div class="mobile-top">
+              <div class="mobile-title">
+                <svg><use href="#icon-hash"></use></svg>
+                <strong>product-chat</strong>
+              </div>
+              <div class="icon-button active"><svg><use href="#icon-thread"></use></svg></div>
+            </div>
+            <div class="mobile-chat">
+              <article class="mobile-message">
+                <div class="avatar teal">KM</div>
+                <div>
+                  <div class="message-head"><strong>Kamal</strong><time>10:12</time></div>
+                  <div class="message-text">Thread permissions should inherit channel permissions, but creation needs a separate role toggle.</div>
+                </div>
+              </article>
+              <div class="mobile-thread-card">
+                <strong>Thread naming policy</strong>
+                <p>Rae: Use the starter message as context, then ask for an optional title.</p>
+                <span class="badge open">Join thread</span>
+              </div>
+              <article class="mobile-message">
+                <div class="avatar amber">RA</div>
+                <div>
+                  <div class="message-head"><strong>Rae</strong><time>10:16</time></div>
+                  <div class="message-text">Closed threads should stay readable from the thread list.</div>
+                </div>
+              </article>
+
+              <div class="bottom-sheet">
+                <div class="sheet-handle"></div>
+                <div class="sheet-row">
+                  <svg><use href="#icon-thread"></use></svg>
+                  <strong>Start new thread</strong>
+                  <span></span>
+                </div>
+                <div class="sheet-row">
+                  <svg><use href="#icon-reply"></use></svg>
+                  <span>Reply</span>
+                  <span></span>
+                </div>
+                <div class="sheet-row">
+                  <svg><use href="#icon-forward"></use></svg>
+                  <span>Forward</span>
+                  <span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone">
+            <div class="mobile-top">
+              <div class="mobile-title">
+                <svg><use href="#icon-back"></use></svg>
+                <svg><use href="#icon-thread"></use></svg>
+                <strong>Thread naming policy</strong>
+              </div>
+              <div class="icon-button"><svg><use href="#icon-more"></use></svg></div>
+            </div>
+            <div class="mobile-thread-view">
+              <div class="thread-context">Started from product-chat by Kamal. Open for 7d.</div>
+              <div class="mobile-chat" style="min-height: 0; padding-bottom: 16px;">
+                <article class="mobile-message">
+                  <div class="avatar teal">KM</div>
+                  <div>
+                    <div class="message-head"><strong>Kamal</strong><time>10:12</time></div>
+                    <div class="message-text">Thread permissions should inherit channel permissions...</div>
+                  </div>
+                </article>
+                <article class="mobile-message">
+                  <div class="avatar amber">RA</div>
+                  <div>
+                    <div class="message-head"><strong>Rae</strong><time>10:14</time></div>
+                    <div class="message-text">Default the thread name from the starter message, but let the creator edit before posting.</div>
+                  </div>
+                </article>
+              </div>
+              <div class="composer">Message Thread naming policy</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Instance Admin Treatment</h2>
+        <p class="band-note">The admin panel keeps the existing channel browsing pattern but detects ThreadID values. Thread rows are shown as children of their parent channel, with the required creator and community links surfaced beside the browse action.</p>
+
+        <div class="admin-shell">
+          <aside class="admin-side">
+            <strong>Fluxer Admin</strong>
+            <div class="admin-nav">Overview</div>
+            <div class="admin-nav active">Message Tools</div>
+            <div class="admin-nav">Communities</div>
+            <div class="admin-nav">Users</div>
+            <div class="admin-nav">Safety</div>
+          </aside>
+
+          <section class="admin-main">
+            <h2>Message Tools</h2>
+            <div class="admin-panel">
+              <div class="admin-grid">
+                <div>
+                  <label class="admin-label">ChannelID or ThreadID</label>
+                  <input class="admin-input" value="1125903812039475200">
+                </div>
+                <button class="admin-button">Browse Thread</button>
+              </div>
+              <div class="admin-meta">
+                <div><strong>Channel</strong>product-chat</div>
+                <div><strong>Thread</strong>Thread naming policy</div>
+                <div><strong>Started by</strong>Kamal M.</div>
+                <div><strong>Community</strong>Design Guild</div>
+              </div>
+            </div>
+
+            <div class="admin-panel">
+              <h2 style="font-size:16px;margin-bottom:12px;">Community Channels</h2>
+              <div class="channel-tree">
+                <div class="tree-row">
+                  <span>#</span>
+                  <strong>product-chat - 1039402840</strong>
+                  <span class="tree-type">Channel</span>
+                  <span>Open</span>
+                </div>
+                <div class="tree-row thread">
+                  <svg><use href="#icon-thread"></use></svg>
+                  <strong>Thread naming policy - 1125903812</strong>
+                  <span class="tree-type">Thread</span>
+                  <span>Open</span>
+                </div>
+                <div class="tree-row thread">
+                  <svg><use href="#icon-thread"></use></svg>
+                  <strong>Archive policy draft - 1125810718</strong>
+                  <span class="tree-type">Thread</span>
+                  <span>Archived</span>
+                </div>
+                <div class="tree-row">
+                  <span>#</span>
+                  <strong>release-room - 1039402912</strong>
+                  <span class="tree-type">Channel</span>
+                  <span>Open</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
