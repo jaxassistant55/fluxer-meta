@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fluxer Events Calendar Mobile Design Board</title>
+    <style>
+      :root {
+        --bg: #101215;
+        --ink: #f4f6f7;
+        --muted: #a9b2bd;
+        --quiet: #778390;
+        --panel: #171a1f;
+        --panel-2: #20252b;
+        --panel-3: #293039;
+        --line: #343b45;
+        --green: #65d39b;
+        --teal: #55c7b8;
+        --amber: #ffcf70;
+        --rose: #ff7d96;
+        --blue: #8fbaff;
+        --paper: #f6f8fb;
+        --paper-line: #d8e0e8;
+        --paper-ink: #17202a;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: 0;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+
+      .mast {
+        padding: 28px 32px 18px;
+        border-bottom: 1px solid #252b33;
+        background: #14171b;
+      }
+
+      .mast h1 {
+        margin: 0;
+        max-width: 960px;
+        font-size: 28px;
+        line-height: 1.12;
+      }
+
+      .mast p {
+        max-width: 980px;
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.58;
+      }
+
+      .band {
+        padding: 28px 32px 40px;
+        border-bottom: 1px solid #252b33;
+        overflow-x: auto;
+      }
+
+      .band h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+      }
+
+      .band-note {
+        max-width: 980px;
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .device-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+      }
+
+      .phone {
+        position: relative;
+        width: 390px;
+        min-height: 790px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--panel);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .phone-top {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        border-bottom: 1px solid #2b3139;
+        background: #15191e;
+      }
+
+      .phone-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .phone-title strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--panel-2);
+        color: var(--muted);
+      }
+
+      .icon-btn.active {
+        color: var(--teal);
+        border-color: rgba(85, 199, 184, 0.56);
+      }
+
+      .phone-body {
+        min-height: 732px;
+        padding: 14px 14px 24px;
+      }
+
+      .community-banner {
+        height: 86px;
+        padding: 14px;
+        border-radius: 10px;
+        background:
+          linear-gradient(135deg, rgba(85, 199, 184, 0.24), rgba(143, 186, 255, 0.16)),
+          #182028;
+        border: 1px solid #314150;
+      }
+
+      .community-banner strong {
+        display: block;
+        font-size: 17px;
+      }
+
+      .community-banner span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .calendar-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 12px 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .calendar-tabs span {
+        padding: 9px 6px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        border-right: 1px solid var(--line);
+      }
+
+      .calendar-tabs span:last-child {
+        border-right: 0;
+      }
+
+      .calendar-tabs .selected {
+        background: rgba(85, 199, 184, 0.16);
+        color: var(--teal);
+      }
+
+      .month-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .day-pill {
+        min-height: 48px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        background: #13171c;
+        font-size: 12px;
+      }
+
+      .day-pill strong {
+        display: block;
+        color: var(--ink);
+        font-size: 15px;
+      }
+
+      .day-pill.has-event {
+        border-color: rgba(85, 199, 184, 0.58);
+      }
+
+      .day-pill.selected {
+        background: var(--teal);
+        color: #071412;
+      }
+
+      .day-pill.selected strong {
+        color: #071412;
+      }
+
+      .event-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .event-card {
+        display: grid;
+        grid-template-columns: 58px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #151a20;
+      }
+
+      .event-card.ongoing {
+        border-color: rgba(101, 211, 155, 0.65);
+      }
+
+      .event-card.ended {
+        opacity: 0.58;
+      }
+
+      .event-time {
+        min-height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: #08120f;
+        background: var(--amber);
+        font-size: 12px;
+        font-weight: 800;
+        text-align: center;
+      }
+
+      .event-time.live {
+        background: var(--green);
+      }
+
+      .event-card strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .event-card span,
+      .event-card p {
+        display: block;
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.38;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #2d343c;
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .badge.going {
+        background: rgba(101, 211, 155, 0.16);
+        color: var(--green);
+      }
+
+      .badge.live {
+        background: rgba(101, 211, 155, 0.16);
+        color: var(--green);
+      }
+
+      .badge.warn {
+        background: rgba(255, 207, 112, 0.16);
+        color: var(--amber);
+      }
+
+      .badge.blocked {
+        background: rgba(255, 125, 150, 0.14);
+        color: var(--rose);
+      }
+
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 570px;
+        padding: 10px 14px 18px;
+        border-top: 1px solid var(--line);
+        border-radius: 18px 18px 0 0;
+        background: #12161b;
+        box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.36);
+      }
+
+      .handle {
+        width: 42px;
+        height: 4px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .sheet h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+
+      .sheet-meta {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.42;
+      }
+
+      .sheet-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 14px 0;
+      }
+
+      .button {
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel-2);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .button.primary {
+        border-color: var(--teal);
+        background: var(--teal);
+        color: #071412;
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .info-cell {
+        min-height: 64px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .info-cell strong {
+        display: block;
+        color: var(--quiet);
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .info-cell span {
+        display: block;
+        margin-top: 4px;
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .attendees {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+      }
+
+      .avatar {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        background: #31404c;
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .avatar.guest {
+        outline: 2px solid var(--amber);
+      }
+
+      .form-stack {
+        display: grid;
+        gap: 10px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .input {
+        min-height: 38px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .toggle-row {
+        min-height: 42px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        font-size: 13px;
+      }
+
+      .switch {
+        width: 42px;
+        height: 24px;
+        padding: 3px;
+        border-radius: 999px;
+        background: var(--teal);
+      }
+
+      .switch::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        display: block;
+        margin-left: auto;
+        border-radius: 50%;
+        background: #071412;
+      }
+
+      .journal-group {
+        margin-bottom: 14px;
+      }
+
+      .journal-group h3 {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+
+      .external-card {
+        min-height: 218px;
+        display: grid;
+        align-content: center;
+        gap: 12px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #151a20;
+        text-align: center;
+      }
+
+      .external-card h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .external-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .desktop-board {
+        width: min(1180px, 100%);
+        min-height: 660px;
+        display: grid;
+        grid-template-columns: 260px 1fr 330px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .side {
+        border-right: 1px solid var(--line);
+        background: #15191e;
+        padding: 16px;
+      }
+
+      .side h3 {
+        margin: 0 0 14px;
+        font-size: 16px;
+      }
+
+      .channel-row {
+        display: grid;
+        grid-template-columns: 24px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 7px 8px;
+        border-radius: 7px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .channel-row.active {
+        color: var(--ink);
+        background: var(--panel-3);
+      }
+
+      .calendar-main {
+        padding: 18px;
+        min-width: 0;
+      }
+
+      .calendar-main-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .calendar-main-head h3 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .week-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(90px, 1fr));
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .week-cell {
+        min-height: 120px;
+        padding: 10px;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .week-cell:nth-child(7n) {
+        border-right: 0;
+      }
+
+      .week-cell strong {
+        color: var(--quiet);
+        font-size: 12px;
+      }
+
+      .mini-event {
+        margin-top: 8px;
+        padding: 7px;
+        border-radius: 7px;
+        background: rgba(85, 199, 184, 0.14);
+        color: var(--teal);
+        font-size: 12px;
+      }
+
+      .admin-panel {
+        border-left: 1px solid var(--line);
+        background: #14181d;
+        padding: 14px;
+      }
+
+      .admin-panel h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+
+      .audit-row {
+        display: grid;
+        gap: 5px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        margin-bottom: 10px;
+      }
+
+      .audit-row strong {
+        font-size: 13px;
+      }
+
+      .audit-row span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .paper-board {
+        width: min(1100px, 100%);
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        border: 1px solid var(--paper-line);
+        background: var(--paper);
+        color: var(--paper-ink);
+        box-shadow: var(--shadow);
+      }
+
+      .paper-nav {
+        padding: 16px;
+        background: #17202a;
+        color: #dce4ed;
+      }
+
+      .paper-nav strong {
+        display: block;
+        margin-bottom: 18px;
+      }
+
+      .paper-nav div {
+        padding: 9px 10px;
+        border-radius: 7px;
+        color: #aab5c0;
+        font-size: 13px;
+      }
+
+      .paper-nav .active {
+        color: #fff;
+        background: #2b3643;
+      }
+
+      .paper-main {
+        padding: 18px;
+      }
+
+      .paper-main h3 {
+        margin: 0 0 14px;
+        font-size: 21px;
+      }
+
+      .admin-table {
+        border: 1px solid var(--paper-line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .admin-row {
+        display: grid;
+        grid-template-columns: 1.2fr 0.9fr 0.8fr 0.8fr 0.8fr;
+        gap: 10px;
+        align-items: center;
+        min-height: 48px;
+        padding: 9px 12px;
+        border-bottom: 1px solid #e5ebf1;
+        background: #fff;
+        font-size: 13px;
+      }
+
+      .admin-row.header {
+        background: #edf2f7;
+        color: #5f6d7b;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .admin-row:last-child {
+        border-bottom: 0;
+      }
+
+      @media (max-width: 760px) {
+        .mast,
+        .band {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .phone {
+          width: 100%;
+          border-radius: 16px;
+        }
+
+        .desktop-board {
+          min-width: 980px;
+        }
+
+        .paper-board {
+          grid-template-columns: 1fr;
+        }
+
+        .paper-nav {
+          display: none;
+        }
+
+        .admin-row {
+          grid-template-columns: 1fr;
+          gap: 4px;
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+      <symbol id="icon-calendar" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
+      </symbol>
+      <symbol id="icon-export" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0-12 4 4m-4-4-4 4M5 13v6h14v-6"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/>
+      </symbol>
+      <symbol id="icon-back" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 18 9 12l6-6"/>
+      </symbol>
+      <symbol id="icon-more" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+      </symbol>
+    </svg>
+
+    <header class="mast">
+      <h1>Fluxer Events Calendar Mobile Design Board</h1>
+      <p>Mobile-first event and calendar proposal for the Community Events bounty. The packet emphasizes missing mobile design input while preserving desktop calendar, personal calendar, external invite, and admin safety requirements.</p>
+    </header>
+
+    <section class="band">
+      <h2>Mobile Community Calendar</h2>
+      <p class="band-note">The calendar channel sits directly under the community banner. Mobile users can switch between agenda, month, and subscribed views without leaving the channel.</p>
+
+      <div class="device-grid">
+        <article class="phone">
+          <div class="phone-top">
+            <div class="phone-title">
+              <svg><use href="#icon-calendar"></use></svg>
+              <strong>Gaming Calendar</strong>
+            </div>
+            <div class="icon-btn active"><svg><use href="#icon-plus"></use></svg></div>
+          </div>
+          <div class="phone-body">
+            <div class="community-banner">
+              <strong>Fortnite Community</strong>
+              <span>Calendar channel appears above rooms and voice channels.</span>
+            </div>
+            <div class="calendar-tabs">
+              <span class="selected">Agenda</span>
+              <span>Month</span>
+              <span>Going</span>
+            </div>
+            <div class="month-strip">
+              <div class="day-pill"><span>Mon</span><strong>18</strong></div>
+              <div class="day-pill has-event"><span>Tue</span><strong>19</strong></div>
+              <div class="day-pill selected"><span>Wed</span><strong>20</strong></div>
+              <div class="day-pill"><span>Thu</span><strong>21</strong></div>
+              <div class="day-pill has-event"><span>Fri</span><strong>22</strong></div>
+              <div class="day-pill"><span>Sat</span><strong>23</strong></div>
+              <div class="day-pill"><span>Sun</span><strong>24</strong></div>
+            </div>
+            <div class="event-list">
+              <div class="event-card ongoing">
+                <div class="event-time live">Now</div>
+                <div>
+                  <strong>Super Smash Bros Tournament</strong>
+                  <span>Gaming voice channel - 10:00 PM to 3:00 AM</span>
+                  <p>Location active. Join muted with camera off.</p>
+                </div>
+                <span class="badge live">Live</span>
+              </div>
+              <div class="event-card">
+                <div class="event-time">Fri<br>8 PM</div>
+                <div>
+                  <strong>Karaoke Night</strong>
+                  <span>Karaoke voice channel - repeats never</span>
+                  <p>4 friends going. Password only for temporary guests.</p>
+                </div>
+                <span class="badge going">Going</span>
+              </div>
+              <div class="event-card ended">
+                <div class="event-time">Done</div>
+                <div>
+                  <strong>Patch Watch Party</strong>
+                  <span>Ended yesterday in Streams</span>
+                  <p>Read-only details remain visible.</p>
+                </div>
+                <span class="badge">Ended</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-top">
+            <div class="phone-title">
+              <svg><use href="#icon-back"></use></svg>
+              <strong>Event details</strong>
+            </div>
+            <div class="icon-btn"><svg><use href="#icon-more"></use></svg></div>
+          </div>
+          <div class="phone-body">
+            <div class="event-card ongoing">
+              <div class="event-time live">Now</div>
+              <div>
+                <strong>Super Smash Bros Tournament</strong>
+                <span>Gaming voice channel</span>
+                <p>Megan is confirmed. Notifications at 1h and 5m.</p>
+              </div>
+              <span class="badge live">Live</span>
+            </div>
+          </div>
+          <div class="sheet">
+            <div class="handle"></div>
+            <h3>Super Smash Bros Tournament</h3>
+            <div class="sheet-meta">Created by Joey - Today, 10:00 PM to 3:00 AM local time</div>
+            <div class="info-grid">
+              <div class="info-cell"><strong>Location</strong><span>Gaming VC</span></div>
+              <div class="info-cell"><strong>Status</strong><span>Ongoing</span></div>
+              <div class="info-cell"><strong>Access</strong><span>You can view channel</span></div>
+              <div class="info-cell"><strong>Reminders</strong><span>1h and 5m</span></div>
+            </div>
+            <div class="attendees">
+              <div class="avatar">MG</div>
+              <div class="avatar">JY</div>
+              <div class="avatar">HZ</div>
+              <div class="avatar guest">Tmp</div>
+              <span class="sheet-meta">24 going</span>
+            </div>
+            <div class="sheet-actions">
+              <button class="button primary"><svg><use href="#icon-calendar"></use></svg> Going</button>
+              <button class="button"><svg><use href="#icon-export"></use></svg> Export</button>
+            </div>
+            <button class="button primary" style="width:100%;">Join voice muted</button>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-top">
+            <div class="phone-title">
+              <svg><use href="#icon-calendar"></use></svg>
+              <strong>Create event</strong>
+            </div>
+            <div class="icon-btn"><svg><use href="#icon-more"></use></svg></div>
+          </div>
+          <div class="phone-body">
+            <div class="form-stack">
+              <div class="field">
+                <label>Event name</label>
+                <div class="input">Karaoke Night</div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label>Starts</label>
+                  <div class="input">Fri 8:00 PM</div>
+                </div>
+                <div class="field">
+                  <label>Ends</label>
+                  <div class="input">Fri 10:00 PM</div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Location</label>
+                <div class="input">Karaoke voice channel</div>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <div class="input" style="min-height:74px;">Open mic night. Join muted, then raise hand for the queue.</div>
+              </div>
+              <div class="field">
+                <label>Repeat</label>
+                <div class="input">Never</div>
+              </div>
+              <div class="toggle-row">
+                <span>Password for temporary guests</span>
+                <span class="switch"></span>
+              </div>
+              <div class="toggle-row">
+                <span>Allow temporary guest link during event</span>
+                <span class="switch"></span>
+              </div>
+              <button class="button primary">Create event</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Personal Calendar And External Invite</h2>
+      <p class="band-note">My Journal shows subscribed events across communities. External links use three clear states so non-Fluxer friends know whether the room is waiting, open, or expired.</p>
+
+      <div class="device-grid">
+        <article class="phone">
+          <div class="phone-top">
+            <div class="phone-title">
+              <svg><use href="#icon-calendar"></use></svg>
+              <strong>My Journal Calendar</strong>
+            </div>
+            <div class="icon-btn"><svg><use href="#icon-bell"></use></svg></div>
+          </div>
+          <div class="phone-body">
+            <div class="journal-group">
+              <h3>Today - Fortnite Community</h3>
+              <div class="event-card ongoing">
+                <div class="event-time live">Now</div>
+                <div>
+                  <strong>Super Smash Bros Tournament</strong>
+                  <span>Tap to manage RSVP or join.</span>
+                </div>
+                <span class="badge live">Live</span>
+              </div>
+            </div>
+            <div class="journal-group">
+              <h3>Friday - Alex's Corner</h3>
+              <div class="event-card">
+                <div class="event-time">8 PM</div>
+                <div>
+                  <strong>Stream Hangout</strong>
+                  <span>Exported to external calendar.</span>
+                </div>
+                <span class="badge going">Going</span>
+              </div>
+            </div>
+            <div class="journal-group">
+              <h3>Past</h3>
+              <div class="event-card ended">
+                <div class="event-time">Done</div>
+                <div>
+                  <strong>Patch Watch Party</strong>
+                  <span>Ended. Details remain visible.</span>
+                </div>
+                <span class="badge">Ended</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone">
+          <div class="phone-top">
+            <div class="phone-title">
+              <svg><use href="#icon-export"></use></svg>
+              <strong>External event link</strong>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div class="external-card">
+              <span class="badge warn">Starts at 9:00 PM</span>
+              <h3>Your event is not open yet</h3>
+              <p>Check back at the start time. The voice room unlocks only during the scheduled event window.</p>
+            </div>
+            <div class="external-card" style="margin-top:12px;">
+              <span class="badge live">Open now</span>
+              <h3>Join Stream Hangout</h3>
+              <p>Sign in to Fluxer or set a temporary username. Temporary accounts expire when the event ends.</p>
+              <button class="button primary">Continue as temporary guest</button>
+            </div>
+            <div class="external-card" style="margin-top:12px;">
+              <span class="badge blocked">Ended</span>
+              <h3>Your event is over</h3>
+              <p>Ask Joey for a new link. Temporary accounts cannot rejoin after the window closes.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Desktop Reference And Safety Admin</h2>
+      <p class="band-note">Desktop remains a calendar channel with event side details. Admin screens expose calendar events, scan status, temporary accounts, creator, editors, and audit history.</p>
+
+      <div class="desktop-board">
+        <aside class="side">
+          <h3>Fortnite Community</h3>
+          <div class="channel-row active">
+            <svg><use href="#icon-calendar"></use></svg>
+            <span>calendar</span>
+            <span class="badge live">2</span>
+          </div>
+          <div class="channel-row"><span>#</span><span>general</span><span></span></div>
+          <div class="channel-row"><span>#</span><span>queue</span><span></span></div>
+          <div class="channel-row"><span>VC</span><span>Gaming</span><span></span></div>
+        </aside>
+        <section class="calendar-main">
+          <div class="calendar-main-head">
+            <h3>June 2026</h3>
+            <button class="button primary"><svg><use href="#icon-plus"></use></svg> New event</button>
+          </div>
+          <div class="week-grid">
+            <div class="week-cell"><strong>Mon 18</strong></div>
+            <div class="week-cell"><strong>Tue 19</strong><div class="mini-event">Karaoke Night</div></div>
+            <div class="week-cell"><strong>Wed 20</strong><div class="mini-event">Smash Tournament</div></div>
+            <div class="week-cell"><strong>Thu 21</strong></div>
+            <div class="week-cell"><strong>Fri 22</strong><div class="mini-event">Stream Hangout</div></div>
+            <div class="week-cell"><strong>Sat 23</strong></div>
+            <div class="week-cell"><strong>Sun 24</strong></div>
+            <div class="week-cell"><strong>Mon 25</strong></div>
+            <div class="week-cell"><strong>Tue 26</strong></div>
+            <div class="week-cell"><strong>Wed 27</strong></div>
+            <div class="week-cell"><strong>Thu 28</strong></div>
+            <div class="week-cell"><strong>Fri 29</strong></div>
+            <div class="week-cell"><strong>Sat 30</strong></div>
+            <div class="week-cell"><strong>Sun 31</strong></div>
+          </div>
+        </section>
+        <aside class="admin-panel">
+          <h3>Selected Event</h3>
+          <div class="audit-row">
+            <strong>Super Smash Bros Tournament</strong>
+            <span>Creator: Joey - Editors: Hazel, AlexBot</span>
+            <span class="badge live">Ongoing</span>
+          </div>
+          <div class="audit-row">
+            <strong>Image scan</strong>
+            <span>Attachment clear. External and client cards can render it.</span>
+            <span class="badge going">Clear</span>
+          </div>
+          <div class="audit-row">
+            <strong>Temporary guests</strong>
+            <span>3 active. Text-in-voice only, no uploads or embeds.</span>
+            <span class="badge warn">Expires at 3:00 AM</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Admin Event Safety Table</h2>
+      <p class="band-note">Issue #20 requires events in admin, image upload tracking, and NSFW/CSAM scanner status. This table gives moderators one place to audit event safety and temporary access.</p>
+
+      <div class="paper-board">
+        <aside class="paper-nav">
+          <strong>Fluxer Admin</strong>
+          <div>Overview</div>
+          <div class="active">Calendar Events</div>
+          <div>Message Tools</div>
+          <div>Users</div>
+          <div>Safety</div>
+        </aside>
+        <main class="paper-main">
+          <h3>Calendar Events</h3>
+          <div class="admin-table">
+            <div class="admin-row header">
+              <span>Event</span>
+              <span>Community</span>
+              <span>Image scan</span>
+              <span>Temporary guests</span>
+              <span>Audit</span>
+            </div>
+            <div class="admin-row">
+              <strong>Super Smash Bros Tournament</strong>
+              <span>Fortnite Community</span>
+              <span class="badge going">Clear</span>
+              <span>3 active</span>
+              <span>12 edits</span>
+            </div>
+            <div class="admin-row">
+              <strong>Karaoke Night</strong>
+              <span>Fortnite Community</span>
+              <span class="badge warn">Pending</span>
+              <span>Enabled</span>
+              <span>2 edits</span>
+            </div>
+            <div class="admin-row">
+              <strong>Stream Hangout</strong>
+              <span>Alex's Corner</span>
+              <span class="badge blocked">Blocked</span>
+              <span>Disabled</span>
+              <span>Open case</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </body>
+</html>
